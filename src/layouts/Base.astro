@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { Image } from 'astro:assets';
 import { CONTACTO } from '../data/proyectos';
 import FirmaMana from '../components/FirmaMana.astro';
+import Loader from '../components/Loader.astro';
 import teca from '../assets/proyectos/teca.jpg';
 import bocetos from '../assets/img/bocetos.jpg';
 import materiales from '../assets/img/materiales.png';
@@ -12,7 +13,7 @@ import serena from '../assets/proyectos/serena.png';
 interface Props {
   title: string;
   description: string;
-  /** Muestra la intro con el logo (solo home) */
+  /** Ya no se usa: el loader de marca sale en la primera página de la sesión, sea cual sea */
   intro?: boolean;
   /** Oculta la barra fija de CTA en mobile */
   noFab?: boolean;
@@ -67,7 +68,13 @@ const jsonLd = {
       if (/[?&]motion=1/.test(q)) sessionStorage.setItem('fm', '1');
       var force = sessionStorage.getItem('fm') === '1';
       var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if ((force || !reduced) && !/[?&]nomotion/.test(q)) document.documentElement.classList.add('motion');
+      var d = document.documentElement;
+      if ((force || !reduced) && !/[?&]nomotion/.test(q)) d.classList.add('motion');
+      // Loader de marca: solo en la primera visita de la sesión y solo con animaciones (1,75 s, CSS puro)
+      try {
+        if (!d.classList.contains('motion') || sessionStorage.getItem('inizio-loader')) d.dataset.loader = 'visto';
+        else { d.dataset.loader = 'activo'; sessionStorage.setItem('inizio-loader', '1'); setTimeout(function () { d.dataset.loader = 'visto'; }, 1800); }
+      } catch (e) {}
     })();
   </script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -75,11 +82,7 @@ const jsonLd = {
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
 
-  {intro && (
-    <div data-intro class="intro" aria-hidden="true">
-      <div data-intro-logo class="intro-logo">INIZIO</div>
-    </div>
-  )}
+  <Loader />
 
   <header data-header class="hdr">
     <a href="/" class="hdr-logo" aria-label="INIZIO, inicio">INIZIO</a>
@@ -173,10 +176,6 @@ const jsonLd = {
 </html>
 
 <style is:global>
-  .intro { position: fixed; inset: 0; z-index: 200; background: var(--tinta); display: none; align-items: center; justify-content: center; }
-  .motion .intro { display: flex; }
-  .intro-logo { font-family: var(--serif); font-weight: 300; font-size: clamp(44px, 7vw, 108px); letter-spacing: .32em; padding-left: .32em; color: var(--cal); }
-
   .hdr {
     position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: var(--header-h); padding: 0 var(--pad);
     display: flex; align-items: center; justify-content: space-between;

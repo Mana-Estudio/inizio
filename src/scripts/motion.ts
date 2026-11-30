@@ -75,19 +75,12 @@ const cio = new IntersectionObserver((es) => es.forEach((e) => {
   tn.nodeValue = '0'; requestAnimationFrame(step);
 }), { threshold: 0.5 });
 
-/* ---------- Intro (solo primera visita a la home) ---------- */
+/* ---------- Loader de marca: la entrada del hero espera a que salga ---------- */
+// La entrada del hero espera al loader de marca (CSS, en Base.astro) si está en pantalla: sale a los 1,75 s.
 function intro() {
-  const el = $('[data-intro]');
   const release = () => { if (introDone) return; introDone = true; pending.splice(0).forEach(play); };
-  if (!el) { release(); return; }
-  if (reduce || sessionStorage.getItem('intro') === '1') { el.remove(); release(); return; }
-  sessionStorage.setItem('intro', '1');
-  el.style.display = 'flex';
-  const logo = $('[data-intro-logo]', el)!;
-  logo.animate([{ opacity: 0, transform: 'translateY(24px)', letterSpacing: '.5em' }, { opacity: 1, transform: 'translateY(0)', letterSpacing: '.32em' }], { duration: 1000, easing: EXPO, fill: 'both' });
-  const out = el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 1000, delay: 1300, easing: 'cubic-bezier(0.76,0,0.24,1)', fill: 'forwards' });
-  out.onfinish = () => el.remove();
-  setTimeout(release, 1650);
+  if (document.documentElement.dataset.loader === 'activo') setTimeout(release, 1150);
+  else release();
 }
 
 /* ---------- Scroll: parallax, galería horizontal, proceso ---------- */

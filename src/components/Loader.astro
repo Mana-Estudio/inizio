@@ -1,0 +1,39 @@
+---
+// Loader de marca (reemplaza a la intro de la home): CSS puro, sin JS que lo bloquee.
+// - Solo en la primera visita de la sesión: el script en línea del <head> (Base.astro) pone data-loader="activo"
+//   y lo recuerda en sessionStorage. Sin JS no aparece nunca y con «reducir movimiento» tampoco.
+// - Dura 1,75 s en total: el logotipo INIZIO se cierra como en la intro original, un trazo de lápiz color teca
+//   dibuja el perfil de una casa y la cortina sube (el mismo revelado de la web). La página ya cargó debajo;
+//   motion.ts deja la entrada del hero para cuando sale.
+---
+<div class="loader" aria-hidden="true">
+  <div class="loader-centro">
+    <span class="loader-logo">INIZIO</span>
+    <svg class="loader-boceto" viewBox="0 0 220 40" fill="none">
+      <path d="M2 34 H78 L110 8 L142 34 H218" pathLength="1" />
+    </svg>
+    <span class="loader-texto">Arquitectura · Pozuelo de Alarcón, Madrid</span>
+  </div>
+</div>
+
+<style is:global>
+  .loader { display: none; }
+  html[data-loader='activo'] .loader {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+    background: var(--tinta); color: var(--cal);
+    clip-path: inset(0 0 0 0);
+    animation: loader-cortina 700ms cubic-bezier(0.76, 0, 0.24, 1) 1050ms forwards;
+  }
+  html[data-loader='activo'] { overflow: hidden; }
+  .loader-centro { display: grid; justify-items: center; gap: 18px; text-align: center; animation: loader-centro-sale 380ms var(--expo) 950ms forwards; }
+  .loader-logo { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 6vw, 84px); line-height: 1; letter-spacing: .32em; padding-left: .32em; animation: loader-logo 900ms var(--expo) both; }
+  .loader-boceto { width: min(240px, 60vw); height: auto; }
+  .loader-boceto path { stroke: var(--teca-claro); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-trazo 700ms cubic-bezier(0.65, 0, 0.35, 1) 250ms forwards; }
+  .loader-texto { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--noche-gris-2); animation: loader-entra 600ms var(--expo) 400ms both; }
+  @keyframes loader-logo { from { opacity: 0; transform: translateY(20px); letter-spacing: .5em; } }
+  @keyframes loader-trazo { to { stroke-dashoffset: 0; } }
+  @keyframes loader-entra { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes loader-centro-sale { to { opacity: 0; transform: translateY(-20px); } }
+  @keyframes loader-cortina { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { html[data-loader='activo']:not(.motion) .loader { display: none; } html[data-loader='activo']:not(.motion) { overflow: auto; } }
+</style>
